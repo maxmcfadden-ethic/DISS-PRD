@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adjust Settings Experience — Product Analysis</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #f8f9fb; --card: #fff; --border: #e2e6ed;
+    --text: #1a2332; --muted: #64748b; --accent: #4f6df5;
+    --accent2: #10b981; --accent3: #f59e0b; --accent4: #ef4444;
+    --accent5: #8b5cf6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 28px; font-weight: 700; margin-bottom: 6px; }
+  .subtitle { color: var(--muted); font-size: 15px; margin-bottom: 32px; }
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; }
+  .kpi-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin-bottom: 4px; }
+  .kpi-value { font-size: 32px; font-weight: 700; }
+  .kpi-note { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 28px; margin-bottom: 24px; }
+  .card h2 { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+  .card .card-sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+  .chart-wrap { position: relative; width: 100%; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 768px) { .two-col { grid-template-columns: 1fr; } }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; padding: 10px 12px; border-bottom: 2px solid var(--border); color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.3px; }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  tr:last-child td { border-bottom: none; }
+  .bar-cell { display: flex; align-items: center; gap: 10px; }
+  .bar-bg { height: 8px; border-radius: 4px; background: #e2e6ed; flex: 1; }
+  .bar-fill { height: 100%; border-radius: 4px; }
+  .tag { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+  .insight-box { background: #f0f4ff; border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; padding: 16px 20px; margin: 16px 0; font-size: 14px; }
+  .insight-box strong { color: var(--accent); }
+  .rec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  @media (max-width: 768px) { .rec-grid { grid-template-columns: 1fr; } }
+  .rec-item { background: #f8f9fb; border-radius: 10px; padding: 16px 20px; }
+  .rec-item h4 { font-size: 14px; font-weight: 600; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+  .rec-item p { font-size: 13px; color: var(--muted); }
+  .priority { font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 700; }
+  .p-high { background: #fef2f2; color: #dc2626; }
+  .p-med { background: #fffbeb; color: #d97706; }
+  .section-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); font-weight: 700; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>AIME Platform Requests — Adjust Settings Deep Dive</h1>
+<p class="subtitle">13,188 total requests &middot; March 2022 – March 2026 &middot; Analysis for the Product team</p>
+
+<!-- KPIs -->
+<div class="kpi-row">
+  <div class="kpi">
+    <div class="kpi-label">Total Requests</div>
+    <div class="kpi-value">13,188</div>
+    <div class="kpi-note">across 4 years, 100+ firms</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Adjust Settings</div>
+    <div class="kpi-value" style="color:var(--accent)">1,421</div>
+    <div class="kpi-note">10.8% of all requests</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">YoY Growth (Adjust)</div>
+    <div class="kpi-value" style="color:var(--accent2)">+109%</div>
+    <div class="kpi-note">2024 → 2025 (296 → 619)</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Top Action Overall</div>
+    <div class="kpi-value" style="font-size:22px">Withdraw</div>
+    <div class="kpi-note">37% of all requests (4,898)</div>
+  </div>
+</div>
+
+<!-- Section 1: Overall distribution -->
+<div class="card">
+  <div class="section-label">Overview</div>
+  <h2>What do clients come to "Adjust Settings" to do?</h2>
+  <p class="card-sub">Request type distribution across the entire dataset. Withdrawals dominate, but Adjust Settings is the fastest-growing category.</p>
+  <div class="two-col">
+    <div class="chart-wrap"><canvas id="chartPie"></canvas></div>
+    <div>
+      <table>
+        <tr><th>Request Type</th><th>Count</th><th>Share</th></tr>
+        <tr><td>Withdraw Cash</td><td>4,898</td><td>
+          <div class="bar-cell"><span>37.1%</span><div class="bar-bg"><div class="bar-fill" style="width:100%;background:var(--accent4)"></div></div></div></td></tr>
+        <tr><td>New Account (Existing Strategy)</td><td>2,970</td><td>
+          <div class="bar-cell"><span>22.5%</span><div class="bar-bg"><div class="bar-fill" style="width:60%;background:var(--accent5)"></div></div></div></td></tr>
+        <tr><td>Adjust Settings</td><td>1,421</td><td>
+          <div class="bar-cell"><span>10.8%</span><div class="bar-bg"><div class="bar-fill" style="width:29%;background:var(--accent)"></div></div></div></td></tr>
+        <tr><td>Invest Additional Capital</td><td>736</td><td>
+          <div class="bar-cell"><span>5.6%</span><div class="bar-bg"><div class="bar-fill" style="width:15%;background:var(--accent2)"></div></div></div></td></tr>
+        <tr><td>New Strategy</td><td>20</td><td>
+          <div class="bar-cell"><span>0.2%</span><div class="bar-bg"><div class="bar-fill" style="width:1%;background:var(--accent3)"></div></div></div></td></tr>
+        <tr><td style="color:var(--muted)">Other (new platform format)</td><td style="color:var(--muted)">3,143</td><td style="color:var(--muted)">
+          <div class="bar-cell"><span>23.8%</span><div class="bar-bg"><div class="bar-fill" style="width:64%;background:#cbd5e1"></div></div></div></td></tr>
+      </table>
+      <div class="insight-box"><strong>Note:</strong> ~3,100 requests (starting Feb 2024) use a newer platform form that bypasses the original I/J routing questions entirely, suggesting a form redesign occurred mid-dataset. These appear to be primarily new-account onboarding flows.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Section 2: Trend -->
+<div class="card">
+  <div class="section-label">Trends</div>
+  <h2>Monthly request volume over time</h2>
+  <p class="card-sub">Adjust Settings (blue) is growing sharply, particularly in Q1 2025 when it spiked 3× above the prior quarter's average.</p>
+  <div class="chart-wrap" style="height:350px"><canvas id="chartTrend"></canvas></div>
+  <div class="insight-box"><strong>Key pattern:</strong> Adjust Settings has clear seasonality — December and Q1 spikes likely driven by year-end tax planning and New Year portfolio reviews. March 2025 saw 125 requests alone, the single highest month.</div>
+</div>
+
+<!-- Section 3: What's inside Adjust Settings -->
+<div class="card">
+  <div class="section-label">Adjust Settings Deep Dive</div>
+  <h2>What are clients actually changing?</h2>
+  <p class="card-sub">Of 1,421 Adjust Settings requests, we can categorize them by which settings were flagged for change.</p>
+  <div class="two-col">
+    <div class="chart-wrap"><canvas id="chartSubtype"></canvas></div>
+    <div>
+      <table>
+        <tr><th>Sub-type</th><th>Count</th><th>%</th></tr>
+        <tr><td>Unspecified / Other</td><td>1,031</td><td>72.6%</td></tr>
+        <tr><td>Security Restrictions only</td><td>110</td><td>7.7%</td></tr>
+        <tr><td>Sustainability only</td><td>96</td><td>6.8%</td></tr>
+        <tr><td>Financial Considerations only</td><td>68</td><td>4.8%</td></tr>
+        <tr><td>Tax Settings only</td><td>59</td><td>4.2%</td></tr>
+        <tr><td>Multi-setting combos</td><td>57</td><td>4.0%</td></tr>
+      </table>
+      <div class="insight-box"><strong>Red flag:</strong> 72.6% of Adjust Settings requests have <em>no structured data</em> about what the client actually wants to change. The form captures intent ("I want to adjust") but often fails to capture specifics, forcing the ops team to follow up manually.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Section 4: Sustainability text analysis -->
+<div class="card">
+  <div class="section-label">Free-Text Intelligence</div>
+  <h2>Themes in sustainability adjustment requests</h2>
+  <p class="card-sub">Of the 131 requests that included sustainability detail text, we categorized recurring themes.</p>
+  <div class="chart-wrap" style="height:280px"><canvas id="chartThemes"></canvas></div>
+  <div class="insight-box" style="margin-top:16px"><strong>Insight:</strong> Benchmark/tracking error changes and ESG/values adjustments dominate — but strategy transitions (moving from one named strategy to another) account for 39% of requests. These are arguably not "settings adjustments" at all; they're <em>strategy migrations</em> that happen to be shoehorned into the adjust settings flow.</div>
+</div>
+
+<!-- Section 5: Withdrawal context -->
+<div class="card">
+  <div class="section-label">Withdrawal Context</div>
+  <h2>Why are clients withdrawing?</h2>
+  <p class="card-sub">Withdrawal is by far the most common request type. Understanding the "why" reveals product opportunities.</p>
+  <div class="two-col">
+    <div class="chart-wrap"><canvas id="chartWithdrawal"></canvas></div>
+    <div>
+      <table>
+        <tr><th>Reason</th><th>Count</th></tr>
+        <tr><td>Personal cash needs</td><td>2,510</td></tr>
+        <tr><td>Capital call</td><td>377</td></tr>
+        <tr><td>Other (unspecified)</td><td>585</td></tr>
+        <tr><td>Charitable donation</td><td>141</td></tr>
+        <tr><td>RMD</td><td>223</td></tr>
+        <tr><td>Closing account</td><td>115</td></tr>
+        <tr><td>Rebalancing</td><td>~120</td></tr>
+        <tr><td>Moving to another manager</td><td>38</td></tr>
+      </table>
+      <div class="insight-box"><strong>Churn signal:</strong> At least 153 withdrawals are account closures or moves to other managers — a small but actionable segment. The 120+ "rebalancing" withdrawals suggest clients are using the withdrawal flow as a workaround for portfolio rebalancing.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Section 6: Firm concentration -->
+<div class="card">
+  <div class="section-label">Firm Analysis</div>
+  <h2>Adjust Settings usage is heavily concentrated</h2>
+  <p class="card-sub">Top 5 firms drive 36% of all Adjust Settings volume. Ellevest alone generates 21%.</p>
+  <div class="chart-wrap" style="height:300px"><canvas id="chartFirms"></canvas></div>
+  <div class="insight-box"><strong>Ellevest (300 requests):</strong> Primarily strategy transitions (e.g., "Intentional Impact → Climate Conscious"), tax setting updates, and named-strategy migrations. Their high volume suggests either a highly engaged client base or friction in self-service that forces repeated manual requests. Consider partnering with Ellevest for UX research.</div>
+</div>
+
+<!-- Section 7: Security restrictions -->
+<div class="card">
+  <div class="section-label">Security Restrictions</div>
+  <h2>Do-not-buy lists are a major use case</h2>
+  <p class="card-sub">Of Adjust Settings requests with security instructions, "Do not buy" is 5× more common than "Do not sell."</p>
+  <div class="two-col">
+    <div>
+      <table>
+        <tr><th>Instruction Type</th><th>Count</th></tr>
+        <tr><td>Do not trade</td><td>39</td></tr>
+        <tr><td>Force sell</td><td>29</td></tr>
+        <tr><td>Do not buy</td><td>27</td></tr>
+        <tr><td>Do not buy + Force sell</td><td>26</td></tr>
+        <tr><td>Do not sell</td><td>2</td></tr>
+      </table>
+    </div>
+    <div>
+      <p style="font-size:14px;color:var(--muted);margin-bottom:12px">Most frequently restricted tickers in "Do not buy" lists:</p>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        <span class="tag" style="background:#fef2f2;color:#dc2626">TSLA</span>
+        <span class="tag" style="background:#fef2f2;color:#dc2626">DJT</span>
+        <span class="tag" style="background:#fef2f2;color:#dc2626">NVDA</span>
+        <span class="tag" style="background:#fef2f2;color:#dc2626">MSFT</span>
+        <span class="tag" style="background:#fef2f2;color:#dc2626">AAPL</span>
+        <span class="tag" style="background:#fef2f2;color:#dc2626">PFE</span>
+        <span class="tag" style="background:#fef2f2;color:#dc2626">AMZN</span>
+        <span class="tag" style="background:#fef2f2;color:#dc2626">DIS</span>
+        <span class="tag" style="background:#fef2f2;color:#dc2626">GOOGL</span>
+        <span class="tag" style="background:#fef2f2;color:#dc2626">WMT</span>
+      </div>
+      <div class="insight-box" style="margin-top:16px"><strong>Opportunity:</strong> Security restriction management is a prime candidate for self-service. Clients could add/remove tickers from a do-not-buy list directly in the platform without submitting a full adjustment request.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Section 8: Recommendations -->
+<div class="card">
+  <div class="section-label">Product Recommendations</div>
+  <h2>Improving the Adjust Settings journey</h2>
+  <p class="card-sub">Based on data patterns, here are high-impact opportunities ranked by expected volume reduction and user experience improvement.</p>
+
+  <div class="rec-grid">
+    <div class="rec-item">
+      <h4><span class="priority p-high">HIGH</span> Break out strategy transitions</h4>
+      <p>39% of sustainability adjustment free-text describes strategy-to-strategy migrations, not settings tweaks. Create a dedicated "Change Strategy" flow with transition scenario previews (gains, TE, flagged names) — the #1 thing clients ask about in the text fields.</p>
+    </div>
+    <div class="rec-item">
+      <h4><span class="priority p-high">HIGH</span> Add structured sub-type selection</h4>
+      <p>72% of Adjust Settings requests arrive with zero structured detail. After a client clicks "Adjust Settings," immediately ask <em>what</em> they want to adjust (sustainability, tax, financial, security restrictions) with a required multi-select — and conditionally show only relevant fields.</p>
+    </div>
+    <div class="rec-item">
+      <h4><span class="priority p-high">HIGH</span> Self-service security restriction editor</h4>
+      <p>240+ do-not-buy entries and 130 security restriction adjustments could be handled with a simple ticker search + toggle UI, no form submission needed. This is the lowest-hanging fruit for deflecting ops volume.</p>
+    </div>
+    <div class="rec-item">
+      <h4><span class="priority p-med">MEDIUM</span> Inline tax setting toggles</h4>
+      <p>100 requests just toggle tax optimization on/off or update tax rates. Expose tax rate and TLH preference as editable fields on the account detail page with instant-save behavior.</p>
+    </div>
+    <div class="rec-item">
+      <h4><span class="priority p-med">MEDIUM</span> Gains budget estimator</h4>
+      <p>Free-text repeatedly mentions "cap gains at $X" or "tax neutrally." Build a gains-budget slider that shows estimated impact before the client commits to a change — reducing the back-and-forth email cycle visible in the data.</p>
+    </div>
+    <div class="rec-item">
+      <h4><span class="priority p-med">MEDIUM</span> Scheduled / recurring withdrawal support</h4>
+      <p>RMDs (223), recurring capital calls, and fee withdrawals represent predictable, repeating withdrawals. A "set up recurring withdrawal" option would eliminate hundreds of duplicate manual requests per year.</p>
+    </div>
+    <div class="rec-item">
+      <h4><span class="priority p-med">MEDIUM</span> Withdrawal reason → retention trigger</h4>
+      <p>153 withdrawals flagged as "Closing account" or "Moving to another manager." Wire these reasons into a CRM alert or retention workflow so the relationship team can intervene before AUM leaves.</p>
+    </div>
+    <div class="rec-item">
+      <h4><span class="priority p-med">MEDIUM</span> Rebalance as a first-class action</h4>
+      <p>~120 withdrawals and multiple adjust-settings requests are actually rebalancing requests misrouted through other flows. Surface "Request Rebalance" as a distinct top-level action alongside Withdraw, Invest, and Adjust.</p>
+    </div>
+  </div>
+</div>
+
+<p style="text-align:center;color:var(--muted);font-size:12px;margin-top:24px">Generated from aime_platform_requests_[2026-03-19].xlsx &middot; 13,188 rows &middot; 115 columns</p>
+</div>
+
+<script>
+// -- Pie chart: overall distribution --
+new Chart(document.getElementById('chartPie'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Withdraw Cash','New Account (Exist. Strategy)','Adjust Settings','Invest Additional Capital','New Strategy','Other (new form)'],
+    datasets: [{
+      data: [4898, 2970, 1421, 736, 20, 3143],
+      backgroundColor: ['#ef4444','#8b5cf6','#4f6df5','#10b981','#f59e0b','#cbd5e1'],
+      borderWidth: 0
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { position: 'bottom', labels: { boxWidth: 12, padding: 10, font: { size: 12 } } }
+    }
+  }
+});
+
+// -- Trend chart --
+const months = ["2022-03","2022-04","2022-05","2022-06","2022-07","2022-08","2022-09","2022-10","2022-11","2022-12","2023-01","2023-02","2023-03","2023-04","2023-05","2023-06","2023-07","2023-08","2023-09","2023-10","2023-11","2023-12","2024-01","2024-02","2024-03","2024-04","2024-05","2024-06","2024-07","2024-08","2024-09","2024-10","2024-11","2024-12","2025-01","2025-02","2025-03","2025-04","2025-05","2025-06","2025-07","2025-08","2025-09","2025-10","2025-11","2025-12","2026-01","2026-02","2026-03"];
+const adjData = [3,13,12,14,5,11,6,11,19,39,25,25,26,22,21,8,20,40,19,24,21,46,37,19,20,19,27,21,25,24,30,20,18,36,47,78,125,49,26,77,38,24,23,50,41,41,30,27,19];
+const wdData = [6,32,35,19,24,27,35,31,48,56,51,72,74,76,74,86,77,76,69,79,101,93,100,91,98,144,103,133,103,110,100,127,107,130,155,125,120,137,108,155,118,143,169,201,159,200,243,174,104];
+const invData = [37,102,128,78,5,4,11,10,3,10,5,6,2,7,4,4,11,11,3,5,6,8,4,5,3,5,6,13,6,7,2,2,4,11,7,16,9,14,7,10,18,14,15,13,11,21,22,21,10];
+
+new Chart(document.getElementById('chartTrend'), {
+  type: 'line',
+  data: {
+    labels: months.map(m => { const [y,mo] = m.split('-'); return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][parseInt(mo)-1] + ' ' + y.slice(2); }),
+    datasets: [
+      { label: 'Adjust Settings', data: adjData, borderColor: '#4f6df5', backgroundColor: 'rgba(79,109,245,0.08)', fill: true, tension: 0.3, borderWidth: 2.5, pointRadius: 0 },
+      { label: 'Withdraw Cash', data: wdData, borderColor: '#ef4444', backgroundColor: 'transparent', tension: 0.3, borderWidth: 1.5, pointRadius: 0, borderDash: [4,3] },
+      { label: 'Invest Additional Capital', data: invData, borderColor: '#10b981', backgroundColor: 'transparent', tension: 0.3, borderWidth: 1.5, pointRadius: 0, borderDash: [4,3] }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: { x: { ticks: { maxTicksLimit: 16, font: { size: 10 } } }, y: { beginAtZero: true } },
+    plugins: { legend: { position: 'top', labels: { boxWidth: 14, font: { size: 12 } } } }
+  }
+});
+
+// -- Subtype chart --
+new Chart(document.getElementById('chartSubtype'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Unspecified','Security Restrictions','Sustainability','Financial','Tax','Multi-setting combos'],
+    datasets: [{ data: [1031,110,96,68,59,57], backgroundColor: ['#cbd5e1','#ef4444','#10b981','#4f6df5','#f59e0b','#8b5cf6'], borderWidth: 0 }]
+  },
+  options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } } }
+});
+
+// -- Themes horizontal bar --
+new Chart(document.getElementById('chartThemes'), {
+  type: 'bar',
+  data: {
+    labels: ['Benchmark / Tracking Error', 'ESG / Impact / Values', 'Strategy Transition', 'Tax Loss Harvesting', 'Rebalance Request', 'Security Restrictions'],
+    datasets: [{ data: [109,89,51,34,18,8], backgroundColor: ['#4f6df5','#10b981','#8b5cf6','#f59e0b','#ef4444','#cbd5e1'], borderWidth: 0, borderRadius: 4 }]
+  },
+  options: {
+    indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+    scales: { x: { beginAtZero: true, title: { display: true, text: 'Mentions (of 131 text entries)', font: { size: 11 } } } },
+    plugins: { legend: { display: false } }
+  }
+});
+
+// -- Withdrawal reasons --
+new Chart(document.getElementById('chartWithdrawal'), {
+  type: 'bar',
+  data: {
+    labels: ['Personal needs','Other','Capital call','RMD','Charitable','Rebalancing','Closing acct','Moving mgr'],
+    datasets: [{ data: [2510,585,377,223,141,120,115,38], backgroundColor: '#ef4444', borderWidth: 0, borderRadius: 4 }]
+  },
+  options: {
+    indexAxis: 'y', responsive: true,
+    scales: { x: { beginAtZero: true } },
+    plugins: { legend: { display: false } }
+  }
+});
+
+// -- Firms bar --
+new Chart(document.getElementById('chartFirms'), {
+  type: 'bar',
+  data: {
+    labels: ['Ellevest','Jordan Park','Freestone','Caprock','Corient NJ','Effective Assets','BSW Wealth','Beacon Pointe Advisors','Perigon Wealth','Tanager Wealth'],
+    datasets: [{ data: [300,87,65,64,58,58,49,43,40,32], backgroundColor: '#4f6df5', borderWidth: 0, borderRadius: 4 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: { y: { beginAtZero: true } },
+    plugins: { legend: { display: false } }
+  }
+});
+</script>
+</body>
+</html>
